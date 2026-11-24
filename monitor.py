@@ -17,7 +17,8 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/
 
 def send_tg(text):
     api_url = "https://" + "api.telegram.org" + f"/bot{TOKEN}/sendMessage"
-    requests.post(api_url, data={"chat_id": CHAT_ID, "text": text, "disable_web_page_preview": True})
+    r = requests.post(api_url, data={"chat_id": CHAT_ID, "text": text, "disable_web_page_preview": True})
+    print("Ответ Telegram:", r.status_code, r.text)
 
 def load_seen():
     if os.path.exists(DB_FILE):
@@ -53,7 +54,7 @@ def main():
                         author = author_el.get_text(strip=True) if author_el else "Аноним"
                         text_el = c.find("p")
                         body = text_el.get_text(" ", strip=True) if text_el else c.get_text(" ", strip=True)[:500]
-                        base_url = url.partition('#')[0]
+                        base_url = url.partition('#')
                         link = f"{base_url}#{c.get('id')}"
                         new_messages.append(f"🔔 Новый комментарий на {site_name}\n👤 Автор: {author}\n💬 {body[:800]}\n🔗 {link}")
         except Exception as e:
