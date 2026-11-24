@@ -14,7 +14,11 @@ SITES = [
 ]
 
 DB_FILE = "seen_comments.json"
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache"
+}
 
 def send_tg(text):
     api_url = "https://" + "dark-dream-0950.bakhirev-85.workers.dev" + f"/bot{TOKEN}/sendMessage"
@@ -38,10 +42,13 @@ def main():
         seen = set()
 
     new_messages = []
+    ts = int(time.time())
 
     for site_name, url in SITES:
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=20)
+            sep = "&" if "?" in url else "?"
+            fresh_url = f"{url}{sep}nocache={ts}"
+            resp = requests.get(fresh_url, headers=HEADERS, timeout=20)
             resp.encoding = "utf-8"
             soup = BeautifulSoup(resp.text, "html.parser")
             comments = soup.find_all(id=lambda x: x and x.startswith("comment-"))
@@ -55,7 +62,7 @@ def main():
                         author = author_el.get_text(strip=True) if author_el else "Аноним"
                         text_el = c.find("p")
                         body = text_el.get_text(" ", strip=True) if text_el else c.get_text(" ", strip=True)[:500]
-                        base_url = url.partition("#")
+                        base_url = url.partition("#")[0]
                         link = f"{base_url}#{c.get('id')}"
                         new_messages.append(f"🔔 Новый комментарий на {site_name}\n👤 Автор: {author}\n💬 {body[:800]}\n🔗 {link}")
         except Exception as e:
@@ -72,3 +79,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
