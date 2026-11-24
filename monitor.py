@@ -17,17 +17,9 @@ DB_FILE = "seen_comments.json"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 def send_tg(text):
-    api_url = "https://" + "api.telegram.org" + f"/bot{TOKEN}/sendMessage"
-    for _ in range(3):
-        r = requests.post(api_url, data={"chat_id": CHAT_ID, "text": text, "disable_web_page_preview": True})
-        print("Ответ Telegram:", r.status_code, r.text)
-        if r.status_code == 200:
-            break
-        if r.status_code == 429:
-            wait = r.json().get("parameters", {}).get("retry_after", 35) + 2
-            time.sleep(wait)
-        else:
-            break
+    api_url = "https://" + "dark-dream-0950.bakhirev-85.workers.dev" + f"/bot{TOKEN}/sendMessage"
+    r = requests.post(api_url, data={"chat_id": CHAT_ID, "text": text, "disable_web_page_preview": True})
+    print("Ответ Telegram:", r.status_code, r.text)
 
 def load_seen():
     if os.path.exists(DB_FILE):
@@ -76,7 +68,7 @@ def main():
     else:
         for msg in new_messages:
             send_tg(msg)
-            time.sleep(2)
+            time.sleep(1)
 
 if __name__ == "__main__":
     main()
