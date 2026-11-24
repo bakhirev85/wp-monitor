@@ -1,27 +1,40 @@
 name: Check WordPress Comments
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: wp-monitor-lock
+  cancel-in-progress: false
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install requests beautifulsoup4
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
       - name: Run monitor
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python monitor.py
+
       - name: Save state
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add seen_comments.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update seen comments" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "Update seen comments"
+            git pull --rebase origin main
+            git push
+          fi
