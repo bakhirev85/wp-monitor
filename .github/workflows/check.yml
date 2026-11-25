@@ -35,7 +35,9 @@ jobs:
           git add seen_comments.json
           if ! git diff --staged --quiet; then
             git commit -m "Update seen comments"
-            git pull --rebase -X theirs origin main
-            git push
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push && break
+              sleep 5
+            done
           fi
 
