@@ -33,7 +33,7 @@ def load_seen():
 
 def save_seen(seen_set):
     with open(DB_FILE, "w", encoding="utf-8") as f:
-        json.dump(list(seen_set), f, ensure_ascii=False, indent=2)
+        json.dump(sorted(list(seen_set)), f, ensure_ascii=False, indent=2)
 
 def main():
     seen = load_seen()
@@ -68,14 +68,16 @@ def main():
         except Exception as e:
             print(f"Ошибка при проверке {site_name}: {e}")
 
-    save_seen(seen)
-
     if first_run:
+        save_seen(seen)
         send_tg(f"✅ Облачный монитор обновлён! Взято под наблюдение актуальных комментариев: {len(seen)}.")
-    else:
+    elif new_messages:
+        save_seen(seen)
         for msg in new_messages:
             send_tg(msg)
             time.sleep(1)
+    else:
+        print("Новых комментариев нет, сохранение не требуется.")
 
 if __name__ == "__main__":
     main()
